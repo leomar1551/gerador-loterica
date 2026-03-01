@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><link rel="manifest" href="manifest.json">
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js')
+      .then(() => console.log("App pronto para instalar!"));
+  }
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador Lotérica V38.10 - Diamante Definitivo</title>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; padding: 20px; background: #e0e0e0; margin: 0; }
+        .painel { max-width: 650px; margin: 0 auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+        h3 { text-align: center; color: #111; margin-top: 0; font-size: 24px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* --- O CARD FINAL PREMIUM COM MARCA D'ÁGUA --- */
+        #arte-final {
+            width: 100%;
+            min-height: 950px; 
+            height: auto; 
+            background: linear-gradient(135deg, #FF6F61 0%, #D32F2F 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            border-radius: 20px;
+            padding: 30px 20px;
+            box-sizing: border-box;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            border: 6px solid rgba(255,255,255,0.9);
+            position: relative;
+        }
+
+        /* MARCA D'ÁGUA CENTRAL SUAVE */
+        #arte-final::before {
+            content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='%23ffffff' d='M256 512c0-60.1 22.3-114.7 56.3-153.7C335.2 377.4 371.4 393.2 409.3 399.8c14.6 2.5 29.5-4.2 37-17.4s7.6-29.9-1.8-42.7c-24.2-32.9-62.5-59.9-105.9-73.7c47.3-13.1 90.6-36.7 120.9-68.9c11.7-12.4 13.7-30.8 4.9-45.2s-24.6-19.9-40.6-13.7c-41.8 16.1-78.7 47.4-98.9 87c-7-59.3-35-112.8-77.1-150.8C235.4 61.6 216 56 201.6 64.5s-20.2 28.6-14.4 44.6c14.8 40.8 47 73.3 87.6 93.3c-36.9-22.2-82-31.7-125.4-24.2c-17 2.9-29.8 15.7-32.7 32.7s4.4 34.2 18.3 43.6c36.2 24.5 82.3 34 125.7 25.9c-14.6 33.4-41.4 61.9-75.7 80.3c-14.6 7.8-21.5 25.1-16.6 41.1s19.5 25.7 36 22.8c43-7.7 82.3-30.5 109.6-63.1C233.7 397.3 256 451.9 256 512z'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: center center; background-size: 65%;
+            opacity: 0.05; z-index: 1; pointer-events: none;
+        }
+        #arte-final > * { position: relative; z-index: 2; }
+
+        /* MARCA D'ÁGUA PERSONALIZADA LEOMAR NET NO CANTO */
+        .marca-dagua-personalizada {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-size: 16px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.4);
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* CABEÇALHO DO CARD */
+        .card-topo { display: flex; flex-direction: column; align-items: center; width: 100%; }
+        .card-header { text-align: center; width: 100%; font-size: 40px; font-weight: 900; text-transform: uppercase; letter-spacing: 3px; text-shadow: 3px 3px 6px rgba(0,0,0,0.5); margin-bottom: 8px; line-height: 1; display: flex; justify-content: center; }
+        .concurso-info { font-size: 18px; font-weight: bold; background: rgba(0,0,0,0.4); padding: 6px 25px; border-radius: 30px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.2); }
+        .data-topo { font-size: 15px; font-weight: bold; margin-bottom: 10px; opacity: 0.95; text-transform: uppercase; letter-spacing: 1.5px; }
+
+        .destaque-badge { 
+            background: #ff0000; color: #fff; font-weight: 900; font-size: 30px; padding: 6px 35px; border-radius: 50px; 
+            margin: 5px 0 15px 0; text-transform: uppercase; border: 4px solid white; display: none; 
+            box-shadow: 0 6px 15px rgba(0,0,0,0.4); animation: pulse 2s infinite; letter-spacing: 1px;
+        }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        /* MIOLO */
+        .card-miolo { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; padding: 10px 0; }
+        .titulo-sorteio { text-align: center; font-size: 18px; font-weight: bold; margin-top: 15px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 2px; opacity: 0.95; border-bottom: 2px solid rgba(255,255,255,0.4); width: 70%; padding-bottom: 5px; }
+        .container-bolas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 15px; width: 95%; }
+        
+        /* BOLAS 3D */
+        .bola { 
+            width: 48px; height: 48px; background: radial-gradient(circle at 35% 35%, #ffffff 0%, #e0e0e0 40%, #aaaaaa 100%); 
+            color: #222; border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+            font-size: 22px; font-weight: 900; box-shadow: 3px 5px 10px rgba(0,0,0,0.4), inset -2px -3px 6px rgba(0,0,0,0.2); 
+            border: 1px solid #ddd;
+        }
+        .bola-trevo { 
+            width: 48px; height: 48px; background: radial-gradient(circle at 35% 35%, #ffffff 0%, #f0fff0 100%); 
+            color: #006400; border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+            font-size: 22px; font-weight: 900; box-shadow: 0 0 15px #00ff00, inset -2px -3px 6px rgba(0,100,0,0.2); 
+            border: 2px solid #00cc00;
+        }
+
+        /* LOTECA */
+        .loteca-table-container { width: 98%; background: #fff; border-radius: 12px; overflow: hidden; color: #333; font-family: 'Segoe UI', Tahoma, sans-serif; box-shadow: 0 8px 20px rgba(0,0,0,0.4); margin-top: 5px;}
+        .tbl-header { display: flex; background: #0d47a1; color: white; font-weight: bold; font-size: 11px; padding: 6px 0; text-transform: uppercase; align-items: center; border-bottom: 2px solid #0a367a; }
+        .tbl-row { display: flex; align-items: center; border-bottom: 1px solid #e0e0e0; background: #f8f9fa; font-size: 11px; height: 26px; }
+        .tbl-row:nth-child(even) { background: #e9ecef; }
+        .col-jogo { width: 6%; text-align: center; font-weight: 900; color: #666; }
+        .col-dia { width: 10%; text-align: center; font-weight: bold; color: #888; font-size: 9px; text-transform: uppercase; }
+        .col-time1 { width: 28%; text-align: right; } 
+        .col-placar1 { width: 8%; display: flex; justify-content: center; }
+        .col-x { width: 6%; text-align: center; font-weight: 900; color: #444; }
+        .col-placar2 { width: 8%; display: flex; justify-content: center; }
+        .col-time2 { width: 34%; text-align: left; } 
+        .th-jogo { width: 6%; text-align: center; } .th-dia { width: 10%; text-align: center; } .th-time1 { width: 28%; text-align: right; padding-right: 5px;} .th-placar1 { width: 8%; text-align: center; } .th-x { width: 6%; text-align: center; } .th-placar2 { width: 8%; text-align: center; } .th-time2 { width: 34%; text-align: left; padding-left: 5px;}
+        .nome-time { font-weight: 800; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; color: #002244; text-align: inherit; }
+        .placar-box { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px; color: #222; border-radius: 4px; background: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.1); }
+        .winner-box { background: linear-gradient(135deg, #ff416c, #ff4b2b); color: white; border: none; }
+        .middle-winner-box { background: linear-gradient(135deg, #ff416c, #ff4b2b); color: white; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 4px; box-shadow: 1px 2px 4px rgba(0,0,0,0.3); border: none; }
+
+        /* OUTROS JOGOS */
+        .supersete-container { display: flex; justify-content: center; gap: 15px; margin-bottom: 15px; }
+        .supersete-coluna { display: flex; flex-direction: column; align-items: center; background: rgba(255,255,255,0.1); padding: 10px; border-radius: 10px; }
+        .supersete-label { font-size: 15px; font-weight: 900; margin-bottom: 8px; text-transform: uppercase; opacity: 0.9; }
+        
+        .federal-container { width: 90%; background: rgba(0,0,0,0.3); border-radius: 15px; padding: 20px; margin-top: 10px; box-shadow: inset 0 0 20px rgba(0,0,0,0.2); }
+        .federal-row { width: 100%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed rgba(255,255,255,0.3); padding: 8px 0; font-size: 22px; font-weight: bold; }
+        .federal-row:last-child { border-bottom: none; }
+        .federal-label { color: #fff176; font-size: 20px; text-transform: uppercase; letter-spacing: 1px; }
+        .federal-num { font-size: 28px; color: white; text-shadow: 2px 2px 4px rgba(0,0,0,0.6); letter-spacing: 3px; font-weight: 900; }
+        .cidade-federal { text-align: center; background: linear-gradient(135deg, #FFD700, #ffb300); color: #8b0000; font-weight: 900; font-size: 17px; padding: 8px 20px; border-radius: 30px; margin-top: 15px; text-transform: uppercase; box-shadow: 0 5px 10px rgba(0,0,0,0.3); border: 2px solid #fff; letter-spacing: 1px;}
+
+        .box-destaque-extra { text-align: center; font-size: 30px; font-weight: 900; text-transform: uppercase; color: #fff176; background: rgba(0,0,0,0.4); padding: 10px 40px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.3); margin-top: 5px; box-shadow: 0 8px 15px rgba(0,0,0,0.2); text-shadow: 2px 2px 5px rgba(0,0,0,0.5); }
+
+        /* RODAPÉ E CONTATO */
+        .card-rodape { display: flex; flex-direction: column; align-items: center; width: 100%; padding-top: 15px; padding-bottom: 40px; }
+        .info-ganhadores { text-align: center; font-size: 22px; font-weight: 900; color: #fff; background: rgba(0,0,0,0.5); padding: 8px 30px; border-radius: 30px; margin-bottom: 15px; text-transform: uppercase; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2); }
+        .box-proximo-premio { width: 95%; background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 2px solid rgba(255,255,255,0.4); border-radius: 15px; padding: 15px; margin-bottom: 15px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        .label-proximo { font-size: 15px; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; opacity: 0.9; margin-bottom: 5px; text-align: center;}
+        .valor-proximo { font-size: 48px; font-weight: 900; color: #fff176; text-shadow: 3px 3px 6px rgba(0,0,0,0.6); line-height: 1; text-align: center;}
+        .data-proximo { font-size: 14px; font-weight: bold; margin-top: 8px; background: rgba(0,0,0,0.3); padding: 4px 15px; border-radius: 20px; text-transform: uppercase; letter-spacing: 1px; text-align: center;}
+
+        .loja-nome { font-size: 18px; font-weight: 900; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; text-shadow: 2px 2px 4px rgba(0,0,0,0.6); border-top: 1px solid rgba(255,255,255,0.3); padding-top: 15px; width: 90%; text-align: center; }
+        
+        /* BOTÃO WHATSAPP CORRIGIDO - 100% CENTRALIZADO */
+        .btn-contato-visual { 
+            background: #25D366; 
+            color: white; 
+            padding: 8px 30px; 
+            border-radius: 50px; 
+            font-size: 20px; 
+            font-weight: 900; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; /* Trava o ícone e texto no meio */
+            gap: 12px; /* Espaço exato entre o ícone e o número */
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3); 
+            border: 2px solid white; 
+            cursor: pointer; 
+            letter-spacing: 1px; 
+        }
+        .icon-zap { width: 24px; height: 24px; fill: white; display: block; }
+        #txtContato { display: block; padding-top: 2px; }
+
+        /* INPUTS DO PAINEL */
+        #inputsLotecaManual { display: none; background: #fff0f0; padding: 15px; border-radius: 8px; border: 1px solid #ffcccc; margin-bottom: 15px; }
+        .input-match-row { display: flex; gap: 4px; margin-bottom: 6px; align-items: center; }
+        .input-match-row span { width: 15px; font-weight: bold; font-size: 12px; text-align: center; color: #555; }
+        .input-match-row input[type="text"] { margin-bottom: 0; padding: 6px; font-size: 12px; flex: 1; text-align: center; border: 1px solid #ccc; border-radius: 4px;} 
+        .input-match-row input.placar-inp { width: 35px; text-align: center; font-weight: bold; flex: none; background: #fff8f8;}
+        .input-match-row input.dia-inp { width: 45px; text-align: center; flex: none; font-weight: bold; color: #555; background: #f0f0f0;}
+
+        label { font-weight: bold; font-size: 14px; display: block; margin-bottom: 5px; color: #444; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #ced4da; border-radius: 8px; font-size: 16px; margin-bottom: 15px; box-sizing: border-box; background: #fff; }
+        input:focus, select:focus { outline: none; border-color: #80bdff; box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25); }
+        .destaque-input { border: 2px solid #dc3545; background: #fff5f5; color: #dc3545; font-weight: bold; }
+        
+        .btn-baixar { width: 100%; padding: 16px; background: #007bff; color: white; border: none; border-radius: 8px; font-size: 20px; font-weight: 900; cursor: pointer; margin-top: 15px; box-shadow: 0 4px 10px rgba(0,123,255,0.3); transition: 0.2s; }
+        .btn-baixar:hover { background: #0056b3; }
+        .btn-api { width: 100%; padding: 14px; background: #28a745; color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: 900; cursor: pointer; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 10px rgba(40,167,69,0.3); transition: 0.2s; }
+        .btn-api:hover { background: #218838; }
+        .btn-api:disabled { background: #6c757d; box-shadow: none; cursor: not-allowed; }
+
+        #grupoFederalInput, #grupoSorteio2, #grupoTrevos, #grupoTime, #grupoMesSorte, #visualTrevos, #visualTime, #visualMesSorte, #containerFederal, #containerSuperSete, #containerBolas { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="painel">
+    <h3>Gerador Lotérica V38.10 - Diamante</h3>
+
+    <label>Selecione o Jogo:</label>
+    <select id="selectJogo" onchange="atualizarInterface()">
+        <option value="mega">Mega-Sena</option>
+        <option value="facil">Lotofácil</option>
+        <option value="quina">Quina</option>
+        <option value="mania">Lotomania</option>
+        <option value="timemania">Timemania</option>
+        <option value="dia">Dia de Sorte</option>
+        <option value="dupla">Dupla Sena</option>
+        <option value="supersete">Super Sete</option>
+        <option value="milionaria">+Milionária</option>
+        <option value="federal">Federal</option>
+        <option value="loteca">Loteca</option>
+    </select>
+
+    <button class="btn-api" id="btnBuscar" onclick="buscarResultadoOnline()">
+        <span>🔄</span> BUSCAR TUDO ONLINE
+    </button>
+
+    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #e9ecef;">
+        <h4 style="margin-top:0; margin-bottom: 15px; color: #495057; border-bottom: 2px solid #dee2e6; padding-bottom: 5px;">📝 DADOS DO SORTEIO</h4>
+        
+        <label>Número do Concurso (Vazio = Último):</label>
+        <input type="text" id="inputConcurso" placeholder="Ex: 2650" oninput="atualizar()">
+        <label>Data do Sorteio:</label>
+        <input type="text" id="inputData" placeholder="Ex: HOJE" oninput="atualizar()">
+
+        <label style="color:#d32f2f;">Situação (Badge Vermelha no topo):</label>
+        <select id="selectSituacao" onchange="atualizar()" class="destaque-input">
+            <option value="normal">Normal / Houve Ganhador</option>
+            <option value="acumulou">ACUMULOU!</option>
+            <option value="final_zero">FINAL ZERO!</option>
+            <option value="especial">PRÊMIO ESPECIAL</option>
+        </select>
+
+        <label>Texto de Ganhadores / Frases Rápidas:</label>
+        <select id="selectFrase" onchange="usarFraseRapida()" style="margin-bottom: 8px; background: #e8f5e9; border-color: #c8e6c9; color: #28a745; font-weight: bold;">
+            <option value="">-- Selecione ou Digite Abaixo --</option>
+            <option value="PARTICIPE DOS NOSSOS BOLÕES">PARTICIPE DOS NOSSOS BOLÕES</option>
+            <option value="VENHA FAZER SEU BOLÃO!">VENHA FAZER SEU BOLÃO!</option>
+            <option value="PRÊMIO SAIU AQUI!">PRÊMIO SAIU AQUI!</option>
+            <option value="ACUMULOU! PARTICIPE!">ACUMULOU! PARTICIPE!</option>
+        </select>
+        <input type="text" id="inputGanhadores" placeholder="Ex: 1 Aposta de SP" oninput="atualizar()">
+
+        <div id="divInputNumerosPadrao">
+            <label id="lblNumeros1">Números Sorteados:</label>
+            <input type="text" id="inputNumeros" placeholder="Ex: 05 10 15 20 25" oninput="atualizar()">
+        </div>
+
+        <div id="inputsLotecaManual">
+            <div style="background: #d4edda; padding: 12px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #c3e6cb;">
+                <label style="color: #155724; font-size: 14px;">⚡ Preenchimento Inteligente (Cole os 14 jogos):</label>
+                <textarea id="textoLotecaRapido" rows="4" placeholder="Cole aqui os times... Ex: Fla 2 x 1 Vasco" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-family: inherit; font-size: 13px;"></textarea>
+                <button onclick="processarTextoLoteca()" style="background: #28a745; color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 8px; font-size: 15px; box-shadow: 0 3px 6px rgba(0,0,0,0.1);">🪄 Preencher Automático</button>
+            </div>
+            <label style="color:#d32f2f; margin-bottom:10px;">⚽ Tabela Manual (Col 1 - Placar x Placar - Col 2):</label>
+            <div id="listaJogosLoteca"></div> 
+        </div>
+
+        <div id="grupoSorteio2"><label>2º Sorteio:</label><input type="text" id="inputNumeros2" oninput="atualizar()"></div>
+        <div id="grupoFederalInput">
+            <label>Prêmios da Federal:</label>
+            <div class="input-row-federal"><span>1º</span><input type="text" id="fed1" oninput="atualizar()"></div>
+            <div class="input-row-federal"><span>2º</span><input type="text" id="fed2" oninput="atualizar()"></div>
+            <div class="input-row-federal"><span>3º</span><input type="text" id="fed3" oninput="atualizar()"></div>
+            <div class="input-row-federal"><span>4º</span><input type="text" id="fed4" oninput="atualizar()"></div>
+            <div class="input-row-federal"><span>5º</span><input type="text" id="fed5" oninput="atualizar()"></div>
+            <label style="color:#0056b3; margin-top: 10px;">Cidade do Ganhador (1º Prêmio):</label>
+            <input type="text" id="inputCidadeFederal" placeholder="Ex: SÃO PAULO/SP" oninput="atualizar()">
+        </div>
+        <div id="grupoTrevos"><label>Trevos:</label><input type="text" id="inputTrevos" oninput="atualizar()"></div>
+        <div id="grupoTime"><label>Time do Coração:</label><input type="text" id="inputTime" oninput="atualizar()"></div>
+        <div id="grupoMesSorte"><label>Mês de Sorte:</label><input type="text" id="inputMesSorte" oninput="atualizar()"></div>
+    </div>
+
+    <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #ffeeba;">
+        <h4 style="margin-top:0; margin-bottom: 15px; color: #856404; border-bottom: 2px solid #f5c6cb; padding-bottom: 5px;">💰 PRÓXIMO CONCURSO</h4>
+        <label>Estimativa de Prêmio:</label>
+        <input type="text" id="inputProximoPremio" placeholder="Ex: 55 MILHÕES" oninput="atualizar()" style="font-weight: bold; color: #d39e00;">
+        <label>Data Próximo Sorteio:</label>
+        <input type="text" id="inputDataProximo" placeholder="Ex: 25/12/2024" oninput="atualizar()">
+    </div>
+    
+    <div style="background: #e3f2fd; padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #b8daff;">
+        <h4 style="margin-top:0; margin-bottom: 15px; color: #004085; border-bottom: 2px solid #b8daff; padding-bottom: 5px;">🏢 UNIDADE DA LOTÉRICA</h4>
+        <label>Selecione a sua Loja:</label>
+        <select id="selectLoja" onchange="mudarLoja()">
+            <option value="TREVO DA SORTE LOTERIAS - RUA 45 CENTRO ITAPURANGA GO">Itapuranga (Trevo da Sorte)</option>
+            <option value="LOTÉRICA ALVORADA - AV AGONCILIO DA SILVA MOREIRA ITAPURANGA GO">Alvorada (Av Agoncilio)</option>
+            <option value="A PRINCESINHA LOTERIA - RUA MANOEL FERREIRA PIRES CENTRO URUANA GO">Uruana (A Princesinha)</option>
+            <option value="LOTÉRICA RIALMENSE - AV BERNARDO SAYÃO CENTRO RIALMA GO">Rialma (Rialmense)</option>
+            <option value="LOTÉRICA JARAGUÁ - AV BERNARDO SAYÃO AO LADO DA VOCABULÁRIO JARAGUÁ GO">Jaraguá (Av Bernardo Sayão)</option>
+            <option value="TREVO DA SORTE LOTERIA - AV MARANHÃO CENTRO MINAÇU GO">Minaçu (Trevo da Sorte)</option>
+            <option value="outra">Outra (Digitar Manualmente...)</option>
+        </select>
+        <div id="divLojaManual" style="display: none;">
+            <label>Digite o Nome e Endereço da Loja:</label>
+            <input type="text" id="inputLoja" value="" oninput="atualizar()">
+        </div>
+        <label>Contato WhatsApp (Aparece no Rodapé):</label>
+        <input type="text" id="inputContato" value="(62) 9" oninput="atualizar()" style="font-weight: bold; color: #28a745;">
+    </div>
+
+    <hr style="border: 1px solid #ccc; margin: 25px 0;">
+
+    <div id="arte-final">
+        
+        <div class="marca-dagua-personalizada">LEOMAR NET</div>
+
+        <div class="card-topo">
+            <div class="card-header" id="txtNomeJogo">MEGA-SENA</div>
+            <div id="badgeDestaque" class="destaque-badge">ACUMULOU!</div>
+            <div class="concurso-info" id="txtConcurso">CONCURSO: --</div>
+            <div class="data-topo" id="txtData">DATA: --/--/----</div>
+        </div>
+
+        <div class="card-miolo">
+            
+            <div id="tituloSorteio1" class="titulo-sorteio" style="display: none;">1º SORTEIO</div>
+            <div class="container-bolas" id="containerBolas"></div>
+
+            <div id="tituloSorteio2" class="titulo-sorteio" style="display: none;">2º SORTEIO</div>
+            <div class="container-bolas" id="containerBolas2" style="display: none;"></div>
+
+            <div id="containerFederal" class="federal-container" style="display: none;">
+                <div style="width: 100%;">
+                    <div class="federal-row"><span class="federal-label">1º Prêmio</span><span class="federal-num" id="outFed1">-----</span></div>
+                    <div class="federal-row"><span class="federal-label">2º Prêmio</span><span class="federal-num" id="outFed2">-----</span></div>
+                    <div class="federal-row"><span class="federal-label">3º Prêmio</span><span class="federal-num" id="outFed3">-----</span></div>
+                    <div class="federal-row"><span class="federal-label">4º Prêmio</span><span class="federal-num" id="outFed4">-----</span></div>
+                    <div class="federal-row"><span class="federal-label">5º Prêmio</span><span class="federal-num" id="outFed5">-----</span></div>
+                </div>
+                <div id="divCidadeFederal" class="cidade-federal" style="display: none;">
+                    📍 GANHADOR: <span id="txtCidadeFederal">---</span>
+                </div>
+            </div>
+
+            <div id="containerSuperSete" class="supersete-container" style="display: none;"></div>
+            <div id="containerLoteca" class="loteca-table-container" style="display: none;"></div>
+
+            <div id="visualTrevos" style="display: none; width: 100%; flex-direction: column; align-items: center;">
+                <div class="titulo-sorteio">TREVOS</div>
+                <div class="container-bolas" id="containerTrevos"></div>
+            </div>
+            
+            <div id="visualTime" style="display: none; width: 100%; flex-direction: column; align-items: center; margin-top: 10px;">
+                <div class="titulo-sorteio">TIME DO CORAÇÃO</div>
+                <div class="box-destaque-extra" id="txtTime">---</div>
+            </div>
+            
+            <div id="visualMesSorte" style="display: none; width: 100%; flex-direction: column; align-items: center; margin-top: 10px;">
+                <div class="titulo-sorteio">MÊS DE SORTE</div>
+                <div class="box-destaque-extra" id="txtMesSorte">---</div>
+            </div>
+
+        </div>
+
+        <div class="card-rodape">
+            <div id="txtGanhadores" class="info-ganhadores"></div>
+
+            <div id="boxProximo" class="box-proximo-premio" style="display:none;">
+                <div class="label-proximo" id="lblProximo">ESTIMATIVA PRÓXIMO PRÊMIO</div>
+                <div class="valor-proximo" id="txtProximoPremio">R$ --</div>
+                <div class="data-proximo" id="txtDataProximo" style="display:none;">PRÓXIMO SORTEIO: --/--/----</div>
+            </div>
+
+            <div class="loja-nome" id="txtLoja">TREVO DA SORTE LOTERIAS - RUA 45 CENTRO ITAPURANGA GO</div>
+            <div class="btn-contato-visual" id="btnContato" onclick="abrirWhatsApp()">
+                <svg class="icon-zap" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7 .9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+                <span id="txtContato">(62) 9...</span>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn-baixar" onclick="baixarImagem()">📸 SALVAR IMAGEM</button>
+</div>
+
+<script>
+    const temas = {
+        'mega': { nome: 'MEGA-SENA', apiName: 'megasena', bg: 'linear-gradient(135deg, #209869, #004d00)' },
+        'facil': { nome: 'LOTOFÁCIL', apiName: 'lotofacil', bg: 'linear-gradient(135deg, #930089, #4a0045)' },
+        'quina': { nome: 'QUINA', apiName: 'quina', bg: 'linear-gradient(135deg, #260085, #0d002e)' },
+        'mania': { nome: 'LOTOMANIA', apiName: 'lotomania', bg: 'linear-gradient(135deg, #f78100, #b35d00)' },
+        'timemania': { nome: 'TIMEMANIA', apiName: 'timemania', bg: 'linear-gradient(135deg, #FFD700, #daa520)' },
+        'dia': { nome: 'DIA DE SORTE', apiName: 'diadesorte', bg: 'linear-gradient(135deg, #cb874d, #8a5a31)' },
+        'dupla': { nome: 'DUPLA SENA', apiName: 'duplasena', bg: 'linear-gradient(135deg, #a61317, #5e0002)' },
+        'supersete': { nome: 'SUPER SETE', apiName: 'supersete', bg: 'linear-gradient(135deg, #cbe346, #6b7a1e)' },
+        'milionaria': { nome: '+MILIONÁRIA', apiName: 'maismilionaria', bg: 'linear-gradient(135deg, #1e205e, #0f1030)' },
+        'federal': { nome: 'FEDERAL', apiName: 'federal', bg: 'linear-gradient(135deg, #0056b3, #002a57)' },
+        'loteca': { nome: 'LOTECA', apiName: 'loteca', bg: 'linear-gradient(135deg, #FF6F61, #D32F2F)' }
+    };
+
+    window.onload = function() {
+        document.getElementById('inputProximoPremio').value = "";
+        gerarInputsLoteca();
+        mudarLoja();
+        atualizarInterface();
+    };
+
+    function usarFraseRapida() {
+        const frase = document.getElementById('selectFrase').value;
+        if(frase) {
+            document.getElementById('inputGanhadores').value = frase;
+            atualizar();
+        }
+    }
+
+    function gerarInputsLoteca() {
+        const container = document.getElementById('listaJogosLoteca');
+        let html = '';
+        for (let i = 1; i <= 14; i++) {
+            html += `
+            <div class="input-match-row">
+                <span>${i}</span>
+                <input type="text" id="dia_${i}" class="dia-inp" placeholder="Dia" oninput="atualizar()">
+                <input type="text" id="time1_${i}" placeholder="Coluna 1" oninput="atualizar()">
+                <input type="text" id="placar1_${i}" class="placar-inp" placeholder="" oninput="atualizar()">
+                <span>x</span>
+                <input type="text" id="placar2_${i}" class="placar-inp" placeholder="" oninput="atualizar()">
+                <input type="text" id="time2_${i}" placeholder="Coluna 2" oninput="atualizar()">
+            </div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    function processarTextoLoteca() {
+        const texto = document.getElementById('textoLotecaRapido').value;
+        if(!texto.trim()) { alert("Cole a lista dos jogos primeiro!"); return; }
+
+        const linhas = texto.split('\n').filter(l => l.trim().length > 0);
+        let jogoIndex = 1;
+        
+        linhas.forEach(linha => {
+            if (jogoIndex > 14) return;
+            const regexComPlacar = /(.+?)\s+(\d+)\s*[xX-]\s*(\d+)\s+(.+)/;
+            const matchCom = linha.match(regexComPlacar);
+            
+            if(matchCom) {
+                document.getElementById(`time1_${jogoIndex}`).value = matchCom[1].trim();
+                document.getElementById(`placar1_${jogoIndex}`).value = matchCom[2].trim();
+                document.getElementById(`placar2_${jogoIndex}`).value = matchCom[3].trim();
+                document.getElementById(`time2_${jogoIndex}`).value = matchCom[4].trim();
+                jogoIndex++;
+            } else {
+                const regexSemPlacar = /(.+?)\s+[xX]\s+(.+)/;
+                const matchSem = linha.match(regexSemPlacar);
+                if(matchSem) {
+                    document.getElementById(`time1_${jogoIndex}`).value = matchSem[1].trim();
+                    document.getElementById(`time2_${jogoIndex}`).value = matchSem[2].trim();
+                    document.getElementById(`placar1_${jogoIndex}`).value = "";
+                    document.getElementById(`placar2_${jogoIndex}`).value = "";
+                    jogoIndex++;
+                }
+            }
+        });
+        atualizar();
+        alert(`✅ Times importados com sucesso!`);
+        document.getElementById('textoLotecaRapido').value = ""; 
+    }
+
+    function abrirWhatsApp() {
+        let num = document.getElementById('inputContato').value.replace(/\D/g, ''); 
+        if (num.length >= 10) {
+            if (!num.startsWith('55')) { num = '55' + num; }
+            window.open(`https://wa.me/${num}`, '_blank');
+        } else {
+            alert("Número incompleto para abrir o WhatsApp!");
+        }
+    }
+
+    function mudarLoja() {
+        const select = document.getElementById('selectLoja');
+        const inputDiv = document.getElementById('divLojaManual');
+        const inputLoja = document.getElementById('inputLoja');
+        if (select.value === 'outra') {
+            inputDiv.style.display = 'block';
+            inputLoja.value = ""; 
+            inputLoja.focus();
+        } else {
+            inputDiv.style.display = 'none';
+            inputLoja.value = select.value;
+        }
+        atualizar();
+    }
+
+    async function buscarResultadoOnline() {
+        const btn = document.getElementById('btnBuscar');
+        const selectJogo = document.getElementById('selectJogo');
+        const jogoKey = selectJogo.value;
+        const apiNameNormal = temas[jogoKey].apiName;
+        let concursoNum = document.getElementById('inputConcurso').value.trim();
+
+        btn.disabled = true;
+        let segundos = 0;
+        let cronometro = setInterval(() => {
+            segundos++;
+            btn.innerHTML = `⏳ Buscando... (${segundos}s)`;
+        }, 1000);
+
+        const LINK_DO_GOOGLE = "https://script.google.com/macros/s/AKfycbw-d8e7lIDQxsEvQ-Z17bbCg8R6k4P4ci1YvoVaSxdSPblPSg901erAs7UwhLzxr4amBA/exec";
+        const urlDoGoogle = `${LINK_DO_GOOGLE}?jogo=${apiNameNormal}&concurso=${concursoNum}`;
+        const urlReserva = `https://loteriascaixa-api.onrender.com/api/${apiNameNormal}/${concursoNum ? concursoNum : 'latest'}`;
+
+        let dadosFinais = null;
+
+        document.getElementById('inputProximoPremio').value = "";
+        document.getElementById('inputDataProximo').value = "";
+
+        try {
+            const respostaGoogle = await fetch(urlDoGoogle, { redirect: 'follow' });
+            const textoBruto = await respostaGoogle.text(); 
+            try {
+                const dadosJson = JSON.parse(textoBruto);
+                if (dadosJson && !dadosJson.erro && (dadosJson.numero || dadosJson.concurso)) dadosFinais = dadosJson;
+            } catch (e) {}
+        } catch (e) {
+            clearInterval(cronometro);
+            btn.disabled = false; btn.innerHTML = "<span>🔄</span> BUSCAR TUDO ONLINE";
+            alert("❌ Erro no Servidor Google."); return;
+        }
+
+        if (!dadosFinais) {
+            try {
+                const respostaReserva = await fetch(urlReserva);
+                if (respostaReserva.ok) dadosFinais = await respostaReserva.json();
+            } catch (e) {}
+        }
+
+        clearInterval(cronometro);
+
+        if (!dadosFinais || (!dadosFinais.numero && !dadosFinais.concurso)) {
+            alert("⚠️ A Caixa não liberou os dados ou o sistema está bloqueado.\n\nUse o preenchimento manual.");
+            btn.disabled = false; btn.innerHTML = "<span>🔄</span> BUSCAR TUDO ONLINE";
+            return;
+        }
+
+        try {
+            const data = dadosFinais;
+            document.getElementById('inputConcurso').value = data.numero || data.concurso || "";
+            document.getElementById('inputData').value = data.dataApuracao || data.data || "";
+
+            const acumulou = data.acumulado !== undefined ? data.acumulado : data.acumulou;
+            document.getElementById('selectSituacao').value = acumulou ? 'acumulou' : 'normal';
+
+            let valProx = data.valorEstimadoProximoConcurso;
+            if (jogoKey === 'federal' && (!valProx || valProx === 0)) {
+                document.getElementById('inputProximoPremio').value = "R$ 500.000,00";
+            } else if (valProx) {
+                document.getElementById('inputProximoPremio').value = valProx.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            } else {
+                document.getElementById('inputProximoPremio').value = "Aguardando rateio...";
+            }
+            
+            if(data.dataProximoConcurso) document.getElementById('inputDataProximo').value = data.dataProximoConcurso;
+
+            if(document.getElementById('inputNumeros')) document.getElementById('inputNumeros').value = "";
+            if(document.getElementById('inputNumeros2')) document.getElementById('inputNumeros2').value = "";
+            if(document.getElementById('inputTime')) document.getElementById('inputTime').value = "";
+            if(document.getElementById('inputTrevos')) document.getElementById('inputTrevos').value = "";
+            if(document.getElementById('inputMesSorte')) document.getElementById('inputMesSorte').value = "";
+            if(document.getElementById('inputCidadeFederal')) document.getElementById('inputCidadeFederal').value = "";
+
+            if (jogoKey === 'loteca') {
+                for(let i=1; i<=14; i++) {
+                    document.getElementById(`time1_${i}`).value = ""; document.getElementById(`time2_${i}`).value = "";
+                    document.getElementById(`placar1_${i}`).value = ""; document.getElementById(`placar2_${i}`).value = "";
+                    document.getElementById(`dia_${i}`).value = "";
+                }
+                let jogos = data.listaResultadoEquipeEsportiva || data.jogos || [];
+                if (jogos.length >= 14) {
+                    jogos.forEach((jogo, index) => {
+                        let i = index + 1;
+                        if(i <= 14) {
+                            document.getElementById(`time1_${i}`).value = jogo.nomeEquipeUm || jogo.equipe_casa || "";
+                            document.getElementById(`time2_${i}`).value = jogo.nomeEquipeDois || jogo.equipe_visitante || "";
+                            
+                            let g1 = "";
+                            if (jogo.qtGolsEquipeUm !== null && jogo.qtGolsEquipeUm !== undefined) g1 = jogo.qtGolsEquipeUm;
+                            else if (jogo.nuGolsEquipeUm !== null && jogo.nuGolsEquipeUm !== undefined) g1 = jogo.nuGolsEquipeUm;
+                            else if (jogo.gols_casa !== null && jogo.gols_casa !== undefined) g1 = jogo.gols_casa;
+
+                            let g2 = "";
+                            if (jogo.qtGolsEquipeDois !== null && jogo.qtGolsEquipeDois !== undefined) g2 = jogo.qtGolsEquipeDois;
+                            else if (jogo.nuGolsEquipeDois !== null && jogo.nuGolsEquipeDois !== undefined) g2 = jogo.nuGolsEquipeDois;
+                            else if (jogo.gols_visitante !== null && jogo.gols_visitante !== undefined) g2 = jogo.gols_visitante;
+                            
+                            document.getElementById(`placar1_${i}`).value = g1;
+                            document.getElementById(`placar2_${i}`).value = g2;
+                            
+                            let d = jogo.diaSemana || jogo.dia_semana || jogo.dia || "";
+                            if (d.toUpperCase().startsWith("SÁB") || d.toUpperCase().startsWith("SAB")) d = "SÁB";
+                            else if (d.toUpperCase().startsWith("DOM")) d = "DOM";
+                            else if (d.toUpperCase().startsWith("SEG")) d = "SEG";
+                            else if (d.toUpperCase().startsWith("TER")) d = "TER";
+                            else if (d.toUpperCase().startsWith("QUA")) d = "QUA";
+                            else if (d.toUpperCase().startsWith("QUI")) d = "QUI";
+                            else if (d.toUpperCase().startsWith("SEX")) d = "SEX";
+                            document.getElementById(`dia_${i}`).value = d;
+                        }
+                    });
+                }
+            } 
+            else if (jogoKey === 'federal') {
+                let dezenasFed = data.listaDezenas || data.dezenas || [];
+                for(let i=1; i<=5; i++) document.getElementById(`fed${i}`).value = dezenasFed[i-1] || "";
+                let cidadeGanhador = "";
+                if(data.localGanhadores && data.localGanhadores.length > 0) cidadeGanhador = `${data.localGanhadores[0].municipio}/${data.localGanhadores[0].uf || data.localGanhadores[0].siglaUf}`;
+                document.getElementById('inputCidadeFederal').value = cidadeGanhador.toUpperCase();
+            } 
+            else {
+                let dezenasArray = data.listaDezenas || data.dezenas || [];
+                if (jogoKey === 'dupla') {
+                    let s1=[], s2=[];
+                    if (data.listaDezenasSegundoSorteio) { s1 = dezenasArray; s2 = data.listaDezenasSegundoSorteio; } 
+                    else if (data.dezenas2) { s1 = dezenasArray; s2 = data.dezenas2; } 
+                    else if (dezenasArray.length > 6) { s1 = dezenasArray.slice(0,6); s2 = dezenasArray.slice(6,12); } 
+                    else { s1 = dezenasArray; }
+                    document.getElementById('inputNumeros').value = s1.join(" "); document.getElementById('inputNumeros2').value = s2.join(" ");
+                } else {
+                    document.getElementById('inputNumeros').value = dezenasArray.join(" ");
+                }
+
+                if(jogoKey === 'timemania') {
+                    let time = data.nomeTimeCoracao || data.timeCoracao || data.time_coracao || data.time || "";
+                    if (!time || time === "") {
+                        for (let key in data) {
+                            if(key.toLowerCase().includes('coracao') || key.toLowerCase().includes('time')) {
+                                let val = data[key];
+                                if(typeof val === 'string' && val.length > 2 && val.toUpperCase() !== "TIMEMANIA") { time = val; break; }
+                                else if(typeof val === 'object' && val !== null) { time = val.nome || val.time || ""; break; }
+                            }
+                        }
+                    }
+                    if(typeof time === 'object' && time !== null) time = time.nome || time.time || "";
+                    document.getElementById('inputTime').value = time ? String(time).toUpperCase() : "";
+                }
+
+                if(jogoKey === 'milionaria') {
+                    let trevos = data.listaTrevosSorteados || data.trevosSorteados || data.listaTrevos || data.trevos || [];
+                    if(typeof trevos === 'string') trevos = trevos.replace(/,/g, " ").split(" ");
+                    document.getElementById('inputTrevos').value = Array.isArray(trevos) ? trevos.join(" ") : "";
+                }
+
+                if(jogoKey === 'dia') {
+                    let mes = data.nomeMesSorte || data.mesSorte || data.mes_sorte || data.mes || "";
+                    if (!mes || mes === "") {
+                        for (let key in data) {
+                            if(key.toLowerCase().includes('mes')) {
+                                let val = data[key];
+                                if(typeof val === 'string' && val.length > 2) { mes = val; break; }
+                                else if(typeof val === 'number') { mes = val; break; }
+                                else if(typeof val === 'object' && val !== null) { mes = val.nome || val.mes || ""; break; }
+                            }
+                        }
+                    }
+                    if(typeof mes === 'object' && mes !== null) mes = mes.nome || mes.mes || "";
+                    if (!isNaN(mes) && mes !== "") {
+                        const mesesNome = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+                        mes = mesesNome[parseInt(mes) - 1] || mes;
+                    }
+                    document.getElementById('inputMesSorte').value = mes ? String(mes).toUpperCase() : "";
+                }
+            }
+
+            if (jogoKey !== 'federal') {
+                if(acumulou) {
+                    document.getElementById('inputGanhadores').value = "ACUMULOU!";
+                } else {
+                    let ganhadores = 0;
+                    if(data.listaRateioPremio && data.listaRateioPremio[0]) ganhadores = data.listaRateioPremio[0].numeroDeGanhadores || 0;
+                    else if(data.premiacoes && data.premiacoes[0]) ganhadores = data.premiacoes[0].quantidadeGanhadores || data.premiacoes[0].ganhadores || 0;
+                    document.getElementById('inputGanhadores').value = ganhadores + " GANHADOR(ES)";
+                }
+            }
+
+            atualizar();
+            alert(`✅ SUCESSO! Resultado importado.`);
+
+        } catch (error) {
+            console.error(error);
+        } finally {
+            btn.disabled = false; btn.innerHTML = "<span>🔄</span> BUSCAR TUDO ONLINE";
+        }
+    }
+
+    function atualizarInterface() {
+        const jogo = document.getElementById('selectJogo').value;
+        const grupos = ['divInputNumerosPadrao', 'grupoFederalInput', 'grupoSorteio2', 'grupoTrevos', 'grupoTime', 'grupoMesSorte', 'inputsLotecaManual'];
+        const visuais = ['visualTrevos', 'visualTime', 'visualMesSorte', 'containerFederal', 'containerSuperSete', 'containerLoteca', 'containerBolas'];
+        
+        grupos.forEach(id => document.getElementById(id).style.display = 'none');
+        visuais.forEach(id => document.getElementById(id).style.display = 'none');
+        
+        const lbl1 = document.getElementById('lblNumeros1');
+        lbl1.innerText = "Números Sorteados:";
+        
+        if (jogo === 'federal') {
+            document.getElementById('grupoFederalInput').style.display = 'block';
+            document.getElementById('containerFederal').style.display = 'flex';
+        } else if (jogo === 'supersete') {
+            document.getElementById('divInputNumerosPadrao').style.display = 'block';
+            document.getElementById('containerSuperSete').style.display = 'flex';
+        } else if (jogo === 'loteca') {
+            document.getElementById('inputsLotecaManual').style.display = 'block';
+            document.getElementById('containerLoteca').style.display = 'block';
+        } else {
+            document.getElementById('divInputNumerosPadrao').style.display = 'block';
+            document.getElementById('containerBolas').style.display = 'flex';
+        }
+
+        if (jogo === 'dupla') {
+            document.getElementById('grupoSorteio2').style.display = 'block';
+            lbl1.innerText = "Números do 1º Sorteio:";
+            document.getElementById('tituloSorteio1').style.display = 'block';
+            document.getElementById('tituloSorteio2').style.display = 'block';
+            document.getElementById('containerBolas2').style.display = 'flex';
+        } else {
+            document.getElementById('tituloSorteio1').style.display = 'none';
+            document.getElementById('tituloSorteio2').style.display = 'none';
+            document.getElementById('containerBolas2').style.display = 'none';
+        }
+
+        if (jogo === 'milionaria') {
+            document.getElementById('grupoTrevos').style.display = 'block';
+            document.getElementById('visualTrevos').style.display = 'flex';
+        }
+        if (jogo === 'timemania') {
+            document.getElementById('grupoTime').style.display = 'block';
+            document.getElementById('visualTime').style.display = 'flex';
+        }
+        if (jogo === 'dia') {
+            document.getElementById('grupoMesSorte').style.display = 'block';
+            document.getElementById('visualMesSorte').style.display = 'flex';
+        }
+
+        mudarTema();
+        atualizar();
+    }
+
+    function mudarTema() {
+        const select = document.getElementById('selectJogo');
+        const tema = temas[select.value];
+        const card = document.getElementById('arte-final');
+        const txtJogo = document.getElementById('txtNomeJogo');
+        const boxProx = document.getElementById('boxProximo').style;
+        const txtPremio = document.getElementById('txtProximoPremio').style;
+        const lblPremio = document.getElementById('lblProximo').style;
+        const dataPremio = document.getElementById('txtDataProximo').style;
+        const ganhadores = document.getElementById('txtGanhadores');
+
+        card.style.background = tema.bg;
+        txtJogo.innerText = tema.nome;
+
+        if (select.value === 'timemania' || select.value === 'supersete') {
+            card.style.color = '#111';
+            boxProx.background = "rgba(255, 255, 255, 0.7)";
+            boxProx.borderColor = "#004d00";
+            txtPremio.color = "#004d00";
+            txtPremio.textShadow = "none";
+            lblPremio.color = "#111";
+            dataPremio.color = "#111";
+            dataPremio.background = "rgba(0,0,0,0.1)";
+            ganhadores.style.color = '#006400';
+            ganhadores.style.textShadow = 'none';
+            ganhadores.style.background = 'rgba(255,255,255,0.7)';
+        } else {
+            card.style.color = 'white';
+            boxProx.background = "rgba(255,255,255,0.1)";
+            boxProx.borderColor = "rgba(255,255,255,0.4)";
+            txtPremio.color = '#fff176';
+            txtPremio.textShadow = '3px 3px 6px rgba(0,0,0,0.6)';
+            lblPremio.color = "white";
+            dataPremio.color = "white";
+            dataPremio.background = "rgba(0,0,0,0.3)";
+            ganhadores.style.color = '#fff';
+            ganhadores.style.textShadow = '1px 1px 3px rgba(0,0,0,0.5)';
+            ganhadores.style.background = 'rgba(0,0,0,0.5)';
+        }
+    }
+
+    function atualizar() {
+        const dataVal = document.getElementById('inputData').value;
+        document.getElementById('txtData').innerText = "DATA: " + (dataVal ? dataVal.toUpperCase() : "HOJE");
+        document.getElementById('txtLoja').innerText = document.getElementById('inputLoja').value;
+        const contatoVal = document.getElementById('inputContato').value;
+        document.getElementById('btnContato').style.display = (!contatoVal || contatoVal.trim() === "") ? "none" : "flex";
+        document.getElementById('txtContato').innerText = contatoVal;
+        const concurso = document.getElementById('inputConcurso').value;
+        document.getElementById('txtConcurso').innerText = "CONCURSO: " + (concurso || "--");
+
+        const situacao = document.getElementById('selectSituacao').value;
+        const badge = document.getElementById('badgeDestaque');
+        if (situacao !== 'normal') {
+            badge.style.display = "block";
+            if(situacao === 'acumulou') badge.innerText = "ACUMULOU!";
+            else if(situacao === 'final_zero') badge.innerText = "FINAL ZERO!";
+            else if(situacao === 'especial') badge.innerText = "PRÊMIO ESPECIAL";
+        } else {
+            badge.style.display = "none";
+        }
+
+        let ganhadoresTxt = document.getElementById('inputGanhadores').value || "";
+        document.getElementById('txtGanhadores').innerText = ganhadoresTxt;
+        document.getElementById('txtGanhadores').style.display = ganhadoresTxt ? 'block' : 'none';
+
+        const proxPremio = document.getElementById('inputProximoPremio').value;
+        const dataProx = document.getElementById('inputDataProximo').value;
+        const boxProx = document.getElementById('boxProximo');
+        
+        if (proxPremio && proxPremio.trim() !== "") {
+            boxProx.style.display = "flex";
+            document.getElementById('txtProximoPremio').innerText = proxPremio;
+            if(dataProx) {
+                document.getElementById('txtDataProximo').innerText = "PRÓXIMO SORTEIO: " + dataProx;
+                document.getElementById('txtDataProximo').style.display = 'block';
+            } else {
+                document.getElementById('txtDataProximo').style.display = 'none';
+            }
+        } else {
+            boxProx.style.display = "none";
+        }
+
+        const jogo = document.getElementById('selectJogo').value;
+
+        if (jogo === 'federal') {
+            ['fed1','fed2','fed3','fed4','fed5'].forEach((id, i) => {
+                document.getElementById(`outFed${i+1}`).innerText = document.getElementById(id).value || "-----";
+            });
+            const cidade = document.getElementById('inputCidadeFederal').value.trim();
+            if (cidade !== "") {
+                document.getElementById('divCidadeFederal').style.display = 'block';
+                document.getElementById('txtCidadeFederal').innerText = cidade;
+            } else {
+                document.getElementById('divCidadeFederal').style.display = 'none';
+            }
+        } else if (jogo === 'supersete') {
+            const numerosStr = document.getElementById('inputNumeros').value;
+            const containerSS = document.getElementById('containerSuperSete');
+            containerSS.innerHTML = "";
+            const numeros = numerosStr.trim().split(/[\s,]+/);
+            for(let i=1; i<=7; i++) {
+                const num = numeros[i-1] || "?";
+                const colDiv = document.createElement('div');
+                colDiv.className = 'supersete-coluna';
+                const label = document.createElement('div');
+                label.className = 'supersete-label';
+                label.innerText = "COL " + i;
+                const bola = document.createElement('div');
+                bola.className = 'bola';
+                bola.innerText = num;
+                colDiv.appendChild(label);
+                colDiv.appendChild(bola);
+                containerSS.appendChild(colDiv);
+            }
+        } else if (jogo === 'loteca') {
+            renderLotecaManual();
+        } else {
+            gerarBolas('inputNumeros', 'containerBolas');
+        }
+
+        if (jogo === 'dupla') {
+            gerarBolas('inputNumeros2', 'containerBolas2');
+        }
+        if (jogo === 'milionaria') gerarBolas('inputTrevos', 'containerTrevos', 'bola-trevo');
+        if (jogo === 'timemania') document.getElementById('txtTime').innerText = document.getElementById('inputTime').value || "---";
+        if (jogo === 'dia') document.getElementById('txtMesSorte').innerText = document.getElementById('inputMesSorte').value || "---";
+    }
+
+    function renderLotecaManual() {
+        const container = document.getElementById('containerLoteca');
+        
+        let html = `
+        <div class="tbl-header">
+            <div class="th-jogo">Nº</div>
+            <div class="th-dia">DIA</div>
+            <div class="th-time1">MANDANTE</div>
+            <div class="th-placar1"></div>
+            <div class="th-x">x</div>
+            <div class="th-placar2"></div>
+            <div class="th-time2">VISITANTE</div>
+        </div>
+        `;
+
+        for(let i=1; i<=14; i++) {
+            let dia = document.getElementById(`dia_${i}`).value || "-";
+            let t1 = document.getElementById(`time1_${i}`).value || "Time Col 1";
+            let t2 = document.getElementById(`time2_${i}`).value || "Time Col 2";
+            let p1Val = document.getElementById(`placar1_${i}`).value.trim();
+            let p2Val = document.getElementById(`placar2_${i}`).value.trim();
+            
+            let p1Txt = p1Val !== "" ? p1Val : "-";
+            let p2Txt = p2Val !== "" ? p2Val : "-";
+
+            let class1 = ""; let class2 = ""; let classMiddle = "";
+
+            if (p1Val !== "" && p2Val !== "") {
+                let s1 = parseInt(p1Val); let s2 = parseInt(p2Val);
+                if (s1 > s2) { class1 = "winner-box"; }
+                else if (s2 > s1) { class2 = "winner-box"; }
+                else if (s1 === s2) { classMiddle = "middle-winner-box"; } 
+            }
+
+            html += `
+            <div class="tbl-row">
+                <div class="col-jogo">${i}</div>
+                <div class="col-dia">${dia}</div>
+                <div class="col-time1"><div class="nome-time">${t1}</div></div>
+                <div class="col-placar1"><div class="placar-box ${class1}">${p1Txt}</div></div>
+                <div class="col-x"><div class="placar-box ${classMiddle}">X</div></div>
+                <div class="col-placar2"><div class="placar-box ${class2}">${p2Txt}</div></div>
+                <div class="col-time2"><div class="nome-time">${t2}</div></div>
+            </div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    function gerarBolas(inputId, containerId, className = 'bola') {
+        const numerosStr = document.getElementById(inputId).value;
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+        if(numerosStr) {
+            const numeros = numerosStr.trim().split(/[\s,]+/); 
+            numeros.forEach(num => {
+                if(num !== "") {
+                    const bola = document.createElement('div');
+                    bola.className = className; 
+                    bola.innerText = num;
+                    container.appendChild(bola);
+                }
+            });
+        }
+    }
+
+    function baixarImagem() {
+        const elemento = document.getElementById("arte-final");
+        const btn = document.querySelector('.btn-baixar');
+        btn.innerText = "⏳ Gerando Imagem...";
+        
+        // Timeout para garantir que fontes e layouts terminem de carregar antes da foto
+        setTimeout(() => {
+            html2canvas(elemento, { 
+                scale: 3, 
+                useCORS: true, 
+                allowTaint: true,
+                backgroundColor: null 
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `Resultado Diamante-${document.getElementById('selectJogo').options[document.getElementById('selectJogo').selectedIndex].text}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                btn.innerText = "📸 SALVAR IMAGEM";
+            });
+        }, 300);
+    }
+</script>
+
+</body>
+</html>
